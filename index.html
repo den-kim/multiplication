@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Умножение">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233d6b5a'/%3E%3Ctext x='50' y='70' font-size='62' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3E%C3%97%3C/text%3E%3C/svg%3E">
+<title>Таблица умножения</title>
+<script>
+/* Telegram Mini App: официальный скрипт грузим только внутри Telegram, чтобы обычный браузер и file:// работали офлайн */
+(function(){
+  var h = location.hash + location.search, inTg = false;
+  try { inTg = /tgWebApp/.test(h) || !!window.TelegramWebviewProxy || !!sessionStorage.getItem('__telegram__initParams') || /[?&]tma=1/.test(location.search); } catch(e){}
+  window.__IN_TMA = inTg;
+  if (inTg) { document.documentElement.className += ' tma'; document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>'); }
+})();
+</script>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#22302b; --mute:#6f7a75; --line:#e3e0d8;
+  --acc:#3d6b5a; --acc2:#e8f0ec; --ok:#2f8a57; --okbg:#e3f3e9; --bad:#c2453b; --badbg:#fbe7e4;
+  --warn:#c98a1b; --late:#8a5a00; --latebg:#fdf1d8; --key:#fff; --keyp:#e9e6df;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none}
+#app{min-height:100%;min-height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(var(--st) + 14px) calc(env(safe-area-inset-right,0px) + 16px) calc(var(--sb) + 14px) calc(env(safe-area-inset-left,0px) + 16px)}
+h1{font-size:26px;margin:4px 0 14px;font-weight:700;letter-spacing:-.3px}
+h2{font-size:18px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.weak b{color:var(--bad)} .stat.today b{color:var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:18px 18px;margin-top:12px;text-align:left;
+  font:inherit;font-size:24px;font-weight:700;color:#fff;background:var(--acc);cursor:pointer}
+.big small{display:block;font-size:15px;font-weight:500;opacity:.85;margin-top:3px}
+.big.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.big:active{filter:brightness(.93)}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:15px;padding:8px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.muted{color:var(--mute);font-size:14px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--badbg);color:var(--bad);border-radius:10px;padding:4px 9px;font-size:15px;font-variant-numeric:tabular-nums}
+.chip.late{background:var(--latebg);color:var(--late)}
+.chip.slow{background:#eef0f5;color:#4a5570}
+.foot{margin-top:auto;padding-top:22px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.qtop .prog{font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}
+.x{background:var(--card);border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;padding:8px 12px;color:var(--ink);cursor:pointer}
+.pbar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 0}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.timer{display:flex;flex-direction:column;align-items:center;margin-top:12px}
+.tnum{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--ok)}
+.tnum small{font-size:22px;font-weight:600;margin-left:3px}
+.tnum.mid{color:var(--warn)} .tnum.end{color:var(--bad)}
+.tbar{width:100%;height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.tbar i{display:block;height:100%;background:var(--ok);border-radius:8px;transition:background .2s}
+.tbar.mid i{background:var(--warn)} .tbar.end i{background:var(--bad)}
+.tlab{font-size:13px;color:var(--mute);margin-top:4px}
+.tsoft{font-size:18px;color:var(--mute);text-align:center;margin-top:12px;font-variant-numeric:tabular-nums;min-height:24px}
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:150px}
+.q{font-size:clamp(48px,15vw,68px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;white-space:nowrap}
+.q .ans{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--acc);text-align:center;color:var(--acc)}
+.q .ans.empty{color:#c8c4ba}
+.fb{min-height:52px;margin-top:8px;font-size:22px;font-weight:600;text-align:center;line-height:1.25}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.late{color:var(--late)}
+.fb s{color:var(--mute);font-weight:500}
+.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.k{height:clamp(58px,9.2vh,78px);border:1px solid var(--line);border-radius:16px;background:var(--key);
+  font:inherit;font-size:32px;font-weight:600;color:var(--ink);cursor:pointer;touch-action:manipulation;
+  box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.k.pressed,.k:active{background:var(--keyp)}
+.k.ok{background:var(--acc);color:#fff;border-color:var(--acc);font-size:26px}
+.k.del{font-size:26px;color:var(--mute)}
+.locked .k{opacity:.55}
+.flash-ok .qwrap{background:var(--okbg);border-radius:20px}
+.flash-bad .qwrap{background:var(--badbg);border-radius:20px}
+.flash-late .qwrap{background:var(--latebg);border-radius:20px}
+/* results */
+.score{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums}
+.score small{font-size:24px;color:var(--mute);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.kv div{background:var(--bg);border-radius:12px;padding:10px}
+.kv b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kv span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right}
+tr.weakrow td{color:var(--bad);font-weight:600}
+.list div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:18px;font-variant-numeric:tabular-nums}
+.list div:last-child{border:0}
+.list .t{color:var(--mute);font-size:15px}
+.bad{color:var(--bad)} .okc{color:var(--ok)} .latec{color:var(--late)}
+/* ===== Telegram Mini App ===== */
+html.tma,html.tma body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.tma body{position:fixed;inset:0}
+html.tma #app{height:var(--app-h,100vh);min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 10px);
+  padding-bottom:calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 10px);
+  padding-left:calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px) + 16px);
+  padding-right:calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px) + 16px)}
+html.tma #app.quiz{overflow:hidden}
+html.tma .k{height:clamp(50px,calc(var(--app-h,844px) * 0.085),76px)}
+html.tma .qwrap{min-height:100px}
+html.tma .timer{margin-top:6px}
+html.tma .tnum{font-size:clamp(36px,calc(var(--app-h,844px) * 0.055),46px)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+<script>
+'use strict';
+/* ===== Настройки ===== */
+const COMMUTATIVE = false;      // true: 3×4 и 4×3 считаются одной карточкой (тогда 36 карточек)
+const EXAM_LIMIT = 5.0;         // сек: в экзамене дольше = ошибка «не успел»
+const SESSION_MAX = 20;         // карточек за один заход обучения
+const NEW_PER_DAY = 12;         // новых карточек в день в обучении
+const RELEARN_MIN = 10;         // через сколько минут ошибочная карточка снова «на сегодня»
+const KEY = 'mt.v1', DAY = 864e5;
+
+/* ===== Утилиты ===== */
+const $ = s => document.querySelector(s);
+const now = () => Date.now() + (+localStorage.getItem('mt.debugOffset') || 0);
+const sod = t => { const d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const median = a => { if (!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; };
+const fmt = x => (Math.round(x*10)/10).toFixed(1).replace('.', ',');
+const fmtDur = s => { s=Math.round(s); const m=Math.floor(s/60); return m ? `${m} мин ${s%60} с` : `${s} с`; };
+const shuffle = a => { a=[...a]; for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const TG = () => { const w = window.Telegram && window.Telegram.WebApp; return window.__IN_TMA && w && w.platform !== 'unknown' ? w : null; };
+const tgv = v => { const t = TG(); try { return !!(t && t.isVersionAtLeast && t.isVersionAtLeast(v)); } catch(e){ return false; } };
+// отклик: в Telegram — HapticFeedback (работает и на iPhone), иначе navigator.vibrate (Android-браузер)
+function feel(type){
+  try {
+    if (tgv('6.1') && TG().HapticFeedback) {
+      const H = TG().HapticFeedback;
+      if (type === 'key') H.selectionChanged(); else H.notificationOccurred(type === 'ok' ? 'success' : type === 'late' ? 'warning' : 'error');
+      return;
+    }
+    if (type !== 'key' && navigator.vibrate) navigator.vibrate(type === 'ok' ? 15 : type === 'late' ? [30,60,30] : [40,50,40]);
+  } catch(e){}
+}
+// подтверждение/сообщение: в Telegram — нативные окна (window.confirm в WebView может не работать)
+function ask(msg, cb){ if (tgv('6.2')) TG().showConfirm(msg, ok => { if (ok) cb(); }); else if (confirm(msg)) cb(); }
+function say(msg){ if (tgv('6.2')) TG().showAlert(msg); else alert(msg); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const parse = k => { const [a,b]=k.split('x').map(Number); return {a,b,p:a*b}; };
+const label = k => { const {a,b}=parse(k); return `${a} × ${b}`; };
+function plural(n, one, few, many){ const m10=n%10, m100=n%100; return m10==1&&m100!=11?one:(m10>=2&&m10<=4&&(m100<10||m100>=20)?few:many); }
+
+const KEYS = (() => { const r=[]; for (let a=2;a<=9;a++) for (let b=2;b<=9;b++) if (!COMMUTATIVE || a<=b) r.push(a+'x'+b); return r; })();
+
+/* ===== Хранилище ===== */
+function fresh(){ return {v:1, cards:{}, log:[], exam:null, lastExam:null, exams:[], newIntro:{day:0,n:0}}; }
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v===1) return Object.assign(fresh(), s); } catch(e){}
+  return fresh();
+}
+let S = load();
+let mirrorT = null;
+function save(){
+  let j = ''; try { j = JSON.stringify(S); localStorage.setItem(KEY, j); } catch(e){}
+  // в Telegram 9.0+ дублируем в DeviceStorage (локально на телефоне, без сервера) — на случай очистки WebView
+  if (j && tgv('9.0') && TG().DeviceStorage) { clearTimeout(mirrorT); mirrorT = setTimeout(() => { try { TG().DeviceStorage.setItem(KEY, j, () => {}); } catch(e){} }, 600); }
+}
+function card(k){ return S.cards[k] || (S.cards[k] = {ef:2.5, reps:0, ivl:0, due:0, laps:0, n:0, ok:0, bad:0, hist:[]}); }
+const seen = k => S.cards[k] && S.cards[k].n > 0;
+
+/* ===== Скорость ребёнка (адаптивные пороги для обучения) ===== */
+function speed(){
+  const ts = S.log.filter(r => r.ok).slice(-60).map(r => r.t);
+  if (ts.length < 8) return {med:null, fast:2.5, slow:4.5};
+  const med = median(ts);
+  const slow = clamp(med*1.6, 3, 8);
+  return {med, fast: clamp(med, 1.5, slow*0.75), slow};
+}
+// качество ответа 0..5 (как в SM-2)
+function quality(ok, t, sp){ if (!ok) return 1; return t <= sp.fast ? 5 : t <= sp.slow ? 4 : 3; }
+
+/* ===== SRS (упрощённый SM-2) ===== */
+function pushHist(c, ok, t, T, extra){
+  c.n++; ok ? c.ok++ : c.bad++;
+  c.hist.push(Object.assign({ok: ok?1:0, t, ts:T}, extra||{})); if (c.hist.length > 8) c.hist.shift();
+}
+function fail(c, T, retry){
+  if (c.reps > 0) c.laps++;
+  c.reps = 0; c.ivl = 0; c.due = T + RELEARN_MIN*60e3;
+  if (!retry) c.ef = Math.max(1.3, c.ef - 0.2);
+}
+function grow(c, q, T){
+  c.reps++;
+  if (c.reps === 1) c.ivl = 1;
+  else if (c.reps === 2) c.ivl = q >= 4 ? 3 : 2;
+  else c.ivl = Math.round(c.ivl * c.ef * (q === 3 ? 0.7 : 1));
+  c.ivl = clamp(c.ivl, 1, 60);
+  c.ef = clamp(c.ef + 0.1 - (5-q)*(0.08 + (5-q)*0.02), 1.3, 2.8);
+  c.due = sod(T) + c.ivl*DAY;
+}
+// ответ в режиме обучения
+function srsLearn(k, ok, t, retry){
+  const c = card(k), T = now(), sp = speed(), q = quality(ok, t, sp);
+  pushHist(c, ok, t, T, {m:'l'});
+  if (q < 3) fail(c, T, retry);
+  else if (retry) { c.ivl = 0; c.due = sod(T) + DAY; }   // исправил после ошибки: повтор завтра, без роста
+  else grow(c, q, T);
+  return q;
+}
+// ответ на тренировке слабых (вне расписания): ошибка сбрасывает, верный только в статистику
+function srsPractice(k, ok, t){
+  const c = card(k), T = now();
+  pushHist(c, ok, t, T, {m:'p'});
+  if (!ok) fail(c, T, false);
+}
+// ответ на экзамене: экзамен работает как «расстановка» для обучения
+function srsExam(k, status, t){
+  const c = card(k), T = now(), ok = status === 'ok', wasNew = c.n === 0;
+  pushHist(c, ok, t, T, {m:'e', late: status==='late'?1:0});
+  if (!ok) { fail(c, T, false); return; }
+  const q = t <= 2.5 ? 5 : t <= 4 ? 4 : 3;
+  if (wasNew) {                       // уже знает — сразу дальше по лесенке
+    if (q === 5) { c.reps = 2; c.ivl = 4; } else if (q === 4) { c.reps = 1; c.ivl = 2; } else { c.reps = 1; c.ivl = 1; }
+    c.due = sod(T) + c.ivl*DAY;
+  } else if (c.due <= T) grow(c, q, T);
+}
+function isWeak(k){
+  const c = S.cards[k]; if (!c || !c.n) return false;
+  const h = c.hist.slice(-3);
+  if (h.some(x => !x.ok)) return true;
+  if (c.ef < 2.0) return true;
+  const ts = h.filter(x => x.ok).map(x => x.t);
+  return ts.length > 0 && median(ts) > speed().slow;
+}
+const isLearned = k => seen(k) && S.cards[k].ivl >= 3 && !isWeak(k);
+function newLeft(){ const d = sod(now()); return S.newIntro.day === d ? Math.max(0, NEW_PER_DAY - S.newIntro.n) : NEW_PER_DAY; }
+function dueKeys(until){ return KEYS.filter(k => seen(k) && S.cards[k].due <= until).sort((a,b) => S.cards[a].due - S.cards[b].due || S.cards[a].ef - S.cards[b].ef); }
+function unseenKeys(){
+  // новые: сначала проще (с 2, 5, 9 и маленькими), внутри — случайно
+  const w = k => { const {a,b}=parse(k); const e = x => (x===2||x===5)?0:x===9?1:x; return e(a)+e(b) + Math.random()*4; };
+  return KEYS.filter(k => !seen(k)).map(k => [k, w(k)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+}
+function todayCount(){ const end = sod(now()) + DAY; return dueKeys(end - 1).length + Math.min(newLeft(), KEYS.filter(k=>!seen(k)).length); }
+
+/* ===== Ввод и таймер вопроса ===== */
+let Q = null;      // текущий вопрос
+let tick = null;
+function elapsedMs(){ return Q ? Q.acc + (Q.running ? performance.now() - Q.t0 : 0) : 0; }
+// Пауза таймера: вкладка скрыта, страница выгружается в фон, Mini App свернут в Telegram.
+// Пока есть хоть одна причина — время не идёт; когда причин нет — вопрос продолжается с того же места.
+const pauseWhy = new Set(document.hidden ? ['hidden'] : []);
+function setPause(why, on){ on ? pauseWhy.add(why) : pauseWhy.delete(why); applyPause(); }
+function applyPause(){
+  if (!Q || Q.locked || Q.key == null) return;
+  const paused = pauseWhy.size > 0;
+  if (paused && Q.running) { Q.acc += performance.now() - Q.t0; Q.running = false; }
+  else if (!paused && !Q.running) { Q.t0 = performance.now(); Q.running = true; }
+  updTimer();
+}
+document.addEventListener('visibilitychange', () => setPause('hidden', document.hidden));
+window.addEventListener('pagehide', () => setPause('pagehide', true));
+window.addEventListener('pageshow', () => setPause('pagehide', false));
+
+/* ===== Экраны ===== */
+function home(){
+  stopTick(); Q = null; document.body.className = ''; $('#app').classList.remove('quiz','locked'); $('#app').scrollTop = 0;
+  const learned = KEYS.filter(isLearned).length, weak = KEYS.filter(isWeak), today = todayCount();
+  const ex = S.exam, le = S.lastExam, sp = speed();
+  const weakChips = weak.slice(0, 12).map(k => `<span class="chip">${label(k)}</span>`).join('');
+  $('#app').innerHTML = `
+    <h1>Таблица умножения</h1>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b>${learned}</b><span>выучено из ${KEYS.length}</span></div>
+        <div class="stat weak"><b>${weak.length}</b><span>слабые</span></div>
+        <div class="stat today"><b>${today}</b><span>на сегодня</span></div>
+      </div>
+      <div class="bar"><i style="width:${Math.round(learned/KEYS.length*100)}%"></i></div>
+      ${weak.length ? `<div class="chips">${weakChips}${weak.length>12?`<span class="chip">+${weak.length-12}</span>`:''}</div>` : ''}
+    </div>
+    <button class="big" id="bLearn">Учиться<small>${today ? `${today} ${plural(today,'карточка','карточки','карточек')} на сегодня` : (weak.length ? 'На сегодня всё. Потренировать слабые' : 'На сегодня всё. Можно повторить')}</small></button>
+    <button class="big alt" id="bExam">Экзамен<small>${ex ? `Продолжить: ${ex.i} из ${ex.order.length} пройдено` : `Все ${KEYS.length} примеров, на ответ ${fmt(EXAM_LIMIT)} с`}</small></button>
+    ${ex ? `<button class="link" id="bExamNew">Начать экзамен заново</button>` : ''}
+    ${le ? `<h2>Последний экзамен</h2>
+      <div class="card" id="bLast" style="cursor:pointer">
+        <div style="font-size:22px;font-weight:700">${le.ok} из ${le.total} верно</div>
+        <div class="muted">${new Date(le.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ошибок ${le.bad} · не успел ${le.late} · ср. ${fmt(le.avg)} с</div>
+        <div class="muted" style="margin-top:6px;color:var(--acc)">Открыть итог →</div>
+      </div>` : ''}
+    <p class="muted" style="margin-top:16px">Ошибки и медленные ответы (дольше ${fmt(sp.slow)} с${sp.med?', порог подстраивается под ребёнка':''}) повторяются чаще, выученные — реже.</p>
+    <div class="foot"><button class="link" id="bExp">Экспорт</button><button class="link" id="bImp">Импорт</button><button class="link" id="bReset">Сбросить</button></div>`;
+  $('#bLearn').onclick = startLearn;
+  $('#bExam').onclick = () => ex ? resumeExam() : startExam();
+  if (ex) $('#bExamNew').onclick = () => ask('Начать экзамен заново? Текущий не будет засчитан.', startExam);
+  if (le) $('#bLast').onclick = () => examResult(le, false);
+  $('#bExp').onclick = exportData; $('#bImp').onclick = () => $('#importFile').click();
+  $('#bReset').onclick = () => ask('Стереть весь прогресс и историю?', () => { S = fresh(); save(); home(); });
+}
+
+function quizScreen(){
+  const exam = Q.mode === 'exam';
+  $('#app').classList.add('quiz');
+  $('#app').innerHTML = `
+    <div class="qtop"><span class="prog" id="prog"></span><button class="x" id="bQuit">${exam?'Пауза':'Выйти'}</button></div>
+    <div class="pbar"><i id="pfill" style="width:0"></i></div>
+    ${exam ? `<div class="timer"><div class="tnum" id="tnum">5,0<small>с</small></div><div class="tbar" id="tbar"><i id="tfill" style="width:100%"></i></div><div class="tlab" id="tlab">осталось на ответ</div></div>`
+           : `<div class="tsoft" id="tsoft">0,0 с</div>`}
+    <div class="qwrap"><div class="q" id="q"></div><div class="fb" id="fb"></div></div>
+    <div class="pad" id="pad">
+      ${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="k" data-k="${d}">${d}</button>`).join('')}
+      <button class="k del" data-k="del" aria-label="Стереть">⌫</button><button class="k" data-k="0">0</button><button class="k ok" data-k="ok">ОК</button>
+    </div>`;
+  $('#bQuit').onclick = () => { if (Q) clearTimeout(Q.nextT); save(); home(); };
+  $('#pad').addEventListener('pointerdown', e => {
+    const b = e.target.closest('.k'); if (!b) return; e.preventDefault();
+    b.classList.add('pressed'); setTimeout(()=>b.classList.remove('pressed'), 120); feel('key');
+    press(b.dataset.k);
+  });
+}
+function press(k){
+  if (!Q) return;
+  if (Q.locked) { if (k === 'ok' && Q.canSkip && performance.now() >= Q.skipAt) { clearTimeout(Q.nextT); Q.next(); } return; }
+  if (k === 'del') Q.input = Q.input.slice(0, -1);
+  else if (k === 'ok') return submit();
+  else if (Q.input.length < 2) Q.input = (Q.input === '0' ? '' : Q.input) + k;
+  drawQ();
+}
+document.addEventListener('keydown', e => {
+  if (!Q) return;
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter') press('ok');
+  else return;
+  e.preventDefault();
+});
+function drawQ(){
+  const {a,b} = parse(Q.key);
+  $('#q').innerHTML = `${a} × ${b} = <span class="ans ${Q.input?'':'empty'}">${Q.input || '?'}</span>`;
+}
+function askQuestion(key, progText, progFrac, onAnswer){
+  stopTick();
+  Q = Object.assign(Q || {}, {key, input:'', acc:0, t0:performance.now(), running:pauseWhy.size === 0, locked:false, canSkip:false, onAnswer});
+  if (!$('#q')) quizScreen();
+  document.body.className = '';
+  $('#app').classList.remove('locked');
+  $('#prog').textContent = progText; $('#pfill').style.width = Math.round(progFrac*100)+'%';
+  $('#fb').className = 'fb'; $('#fb').innerHTML = '';
+  drawQ(); updTimer();
+  tick = setInterval(updTimer, 50);
+}
+function stopTick(){ if (tick) { clearInterval(tick); tick = null; } }
+function updTimer(){
+  if (!Q || Q.locked) return;
+  const s = elapsedMs()/1000;
+  if (Q.mode === 'exam') {
+    if (s >= EXAM_LIMIT) return timeUp();
+    const left = Math.max(0, EXAM_LIMIT - s), cls = left <= 1.5 ? 'end' : left <= 3 ? 'mid' : '';
+    const tn = $('#tnum'); if (!tn) return;
+    tn.innerHTML = `${fmt(Math.ceil(left*10)/10)}<small>с</small>`; tn.className = 'tnum ' + cls;
+    $('#tbar').className = 'tbar ' + cls; $('#tfill').style.width = (left/EXAM_LIMIT*100).toFixed(1)+'%';
+    $('#tlab').textContent = Q.running ? 'осталось на ответ' : 'пауза: экран был скрыт';
+  } else {
+    const el = $('#tsoft'); if (el) el.textContent = fmt(s) + ' с';
+  }
+}
+function submit(){
+  if (!Q || Q.locked) return;
+  if (Q.input === '') { const q = $('#q'); q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake'); return; }
+  const ms = elapsedMs(); finish(+Q.input, ms);
+}
+function timeUp(){ if (!Q || Q.locked) return; finish(Q.input === '' ? null : +Q.input, EXAM_LIMIT*1000, true); }
+function finish(ans, ms, forcedLate){
+  stopTick(); Q.locked = true;
+  const t = Math.round(ms/100)/10, {p} = parse(Q.key);
+  let status = ans === p ? 'ok' : 'bad';
+  if (Q.mode === 'exam' && (forcedLate || t > EXAM_LIMIT)) status = 'late';
+  $('#app').classList.add('locked');
+  if (Q.mode === 'exam' && $('#tnum')) {   // зафиксировать табло на моменте ответа
+    const left = Math.max(0, EXAM_LIMIT - t);
+    $('#tnum').innerHTML = `${fmt(left)}<small>с</small>`; $('#tfill').style.width = (left/EXAM_LIMIT*100).toFixed(1)+'%';
+    $('#tlab').textContent = status === 'late' ? 'время вышло' : `ответ за ${fmt(t)} с`;
+  }
+  Q.onAnswer({k:Q.key, a:ans, t, status, ok: status === 'ok'});
+}
+function showFeedback(r, ms, canSkip, next){
+  const {a,b,p} = parse(r.k), fb = $('#fb');
+  document.body.className = 'flash-' + r.status;
+  if (r.status === 'ok') { fb.className = 'fb ok'; fb.innerHTML = `Верно · ${fmt(r.t)} с`; feel('ok'); }
+  else if (r.status === 'late') { fb.className = 'fb late'; fb.innerHTML = `Не успел${r.a!=null&&r.a===p?' (ответ верный, но дольше 5 с)':''}<br>${a} × ${b} = ${p}`; feel('late'); }
+  else { fb.className = 'fb bad'; fb.innerHTML = `<s>${r.a}</s> Правильно: ${a} × ${b} = ${p}`; feel('bad'); }
+  if (r.status !== 'ok') $('#q').innerHTML = `${a} × ${b} = <span class="ans">${p}</span>`;
+  Q.canSkip = canSkip; Q.skipAt = performance.now() + 700; Q.next = next; Q.nextT = setTimeout(next, ms);
+}
+
+/* ===== Экзамен ===== */
+function startExam(){ S.exam = {order: shuffle(KEYS), i:0, ans:[], started: now()}; save(); resumeExam(); }
+function resumeExam(){ Q = {mode:'exam'}; quizScreen(); nextExam(); }
+function nextExam(){
+  const ex = S.exam;
+  if (!ex) return home();
+  if (ex.i >= ex.order.length) return finishExam();
+  askQuestion(ex.order[ex.i], `Вопрос ${ex.i+1} из ${ex.order.length}`, ex.i/ex.order.length, r => {
+    ex.ans.push({k:r.k, a:r.a, t:r.t, s:r.status});
+    ex.i++;
+    S.log.push({k:r.k, ok:r.ok, t:r.t, m:'e', ts:now()}); if (S.log.length > 3000) S.log.splice(0, S.log.length-3000);
+    srsExam(r.k, r.status, r.t);
+    save();
+    showFeedback(r, r.status === 'ok' ? 550 : 1500, true, nextExam);
+  });
+}
+function finishExam(){
+  const ex = S.exam, A = ex.ans;
+  const sum = {ts: now(), total: A.length, ok: A.filter(x=>x.s==='ok').length, bad: A.filter(x=>x.s==='bad').length,
+    late: A.filter(x=>x.s==='late').length, time: A.reduce((s,x)=>s+x.t,0), ans: A};
+  sum.avg = sum.time / Math.max(1, A.length);
+  S.lastExam = sum; S.exams.push({ts:sum.ts, ok:sum.ok, bad:sum.bad, late:sum.late, avg:sum.avg, time:sum.time}); if (S.exams.length>50) S.exams.shift();
+  S.exam = null; save();
+  examResult(sum, true);
+}
+function examResult(sum, fresh){
+  stopTick(); Q = null; document.body.className = ''; $('#app').classList.remove('quiz','locked');
+  const A = sum.ans, okA = A.filter(x=>x.s==='ok');
+  const bad = A.filter(x=>x.s==='bad'), late = A.filter(x=>x.s==='late');
+  const slow = [...okA].sort((x,y)=>y.t-x.t).slice(0, 5);
+  const rows = [];
+  for (let n=2;n<=9;n++){
+    const xs = A.filter(x => { const {a,b}=parse(x.k); return a===n || b===n; });
+    const ok = xs.filter(x=>x.s==='ok').length;
+    const okt = xs.filter(x=>x.s==='ok').map(x=>x.t);
+    rows.push({n, ok, total: xs.length, avg: okt.length ? okt.reduce((s,x)=>s+x,0)/okt.length : null});
+  }
+  const minRate = Math.min(...rows.map(r=>r.ok/r.total));
+  const maxAvg = Math.max(...rows.map(r=>r.avg||0));
+  const weakN = rows.filter(r => r.ok/r.total === minRate && minRate < 1).map(r=>r.n);
+  const slowN = rows.filter(r => r.avg === maxAvg && maxAvg > 0).map(r=>r.n);
+  const p = k => parse(k).p;
+  $('#app').innerHTML = `
+    <h1>${fresh ? 'Экзамен закончен' : 'Итог экзамена'}</h1>
+    <div class="card">
+      <div class="score">${sum.ok}<small> из ${sum.total} верно</small></div>
+      <div class="kv">
+        <div><b class="bad">${sum.bad}</b><span>ошибок</span></div>
+        <div><b class="latec">${sum.late}</b><span>не успел (> ${fmt(EXAM_LIMIT)} с)</span></div>
+        <div><b>${fmtDur(sum.time)}</b><span>общее время ответов</span></div>
+        <div><b>${fmt(sum.avg)} с</b><span>среднее на вопрос</span></div>
+      </div>
+      <div class="muted" style="margin-top:8px">${new Date(sum.ts).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>
+    ${bad.length ? `<h2>Ошибки</h2><div class="card list">${bad.map(x=>`<div><span>${label(x.k)} = ${p(x.k)} <span class="bad">· ответ ${x.a}</span></span><span class="t">${fmt(x.t)} с</span></div>`).join('')}</div>` : ''}
+    ${late.length ? `<h2>Не успел</h2><div class="card list">${late.map(x=>`<div><span>${label(x.k)} = ${p(x.k)} <span class="latec">· ${x.a==null?'без ответа':(x.a===p(x.k)?'верно, но поздно':'ответ '+x.a)}</span></span><span class="t">${fmt(x.t)} с</span></div>`).join('')}</div>` : ''}
+    ${slow.length ? `<h2>Самые медленные верные</h2><div class="card list">${slow.map(x=>`<div><span>${label(x.k)} = ${p(x.k)}</span><span class="t">${fmt(x.t)} с</span></div>`).join('')}</div>` : ''}
+    <h2>По числам</h2>
+    <div class="card"><table><tr><th>Число</th><th class="r">Верно</th><th class="r">Ср. время</th></tr>
+      ${rows.map(r=>`<tr class="${weakN.includes(r.n)?'weakrow':''}"><td>× ${r.n}</td><td class="r">${r.ok} / ${r.total}</td><td class="r">${r.avg!=null?fmt(r.avg)+' с':'—'}${slowN.includes(r.n)?' 🐢':''}</td></tr>`).join('')}
+    </table><div class="muted" style="margin-top:8px">Каждая строка — все примеры с этим числом. Красным — где больше всего ошибок, 🐢 — где дольше всего думает.</div></div>
+    <button class="big" id="bAgain">Начать экзамен заново</button>
+    <button class="big alt" id="bHome">На главный экран</button>`;
+  $('#bAgain').onclick = startExam; $('#bHome').onclick = home;
+  window.scrollTo(0,0); $('#app').scrollTop = 0;
+}
+
+/* ===== Обучение ===== */
+let L = null;
+function startLearn(){
+  const T = now(), end = sod(T) + DAY;
+  let queue = dueKeys(T).slice(0, SESSION_MAX);
+  let practice = false;
+  if (queue.length < SESSION_MAX) {
+    const nw = unseenKeys().slice(0, Math.min(newLeft(), SESSION_MAX - queue.length));
+    queue = queue.concat(nw);
+  }
+  if (queue.length < SESSION_MAX) queue = queue.concat(dueKeys(end - 1).filter(k => !queue.includes(k)).slice(0, SESSION_MAX - queue.length));
+  if (!queue.length) {   // всё повторено — тренировка слабых/медленных вне расписания
+    practice = true;
+    const weak = KEYS.filter(isWeak);
+    const pool = weak.length ? weak : KEYS.filter(seen).sort((a,b)=>avgT(b)-avgT(a)).slice(0, 10);
+    queue = shuffle(pool).slice(0, 10);
+    if (!queue.length) queue = shuffle(KEYS).slice(0, 10);
+  }
+  L = {queue: queue.map(k => ({k, retry:false})), total: queue.length, done:0, ok:0, bad:0, retries:{}, practice, firstWrong:[]};
+  Q = {mode: practice ? 'practice' : 'learn'}; quizScreen(); nextLearn();
+}
+function avgT(k){ const c=S.cards[k]; const ts=c?c.hist.filter(h=>h.ok).map(h=>h.t):[]; return ts.length?median(ts):0; }
+function nextLearn(){
+  if (!L.queue.length) return learnDone();
+  const item = L.queue.shift();
+  const left = L.queue.length + 1;
+  askQuestion(item.k, `${L.practice?'Тренировка · ':''}Осталось ${left}`, L.done/(L.done+left), r => {
+    L.done++;
+    S.log.push({k:r.k, ok:r.ok, t:r.t, m: L.practice?'p':'l', ts:now()}); if (S.log.length > 3000) S.log.splice(0, S.log.length-3000);
+    if (!item.retry) { if (r.ok) L.ok++; else { L.bad++; L.firstWrong.push(r.k); } }
+    const c = S.cards[r.k];
+    if (!c || !c.n) { const d = sod(now()); if (S.newIntro.day !== d) S.newIntro = {day:d, n:0}; S.newIntro.n++; }
+    if (L.practice) srsPractice(r.k, r.ok, r.t); else srsLearn(r.k, r.ok, r.t, item.retry);
+    if (!r.ok) {          // вернуть позже в этой же сессии, не сразу
+      L.retries[r.k] = (L.retries[r.k]||0) + 1;
+      if (L.retries[r.k] <= 3) { const pos = Math.min(L.queue.length, 3 + Math.floor(Math.random()*3)); L.queue.splice(pos, 0, {k:r.k, retry:true}); }
+    }
+    save();
+    showFeedback(r, r.ok ? 650 : 2200, true, nextLearn);
+  });
+}
+function learnDone(){
+  stopTick(); Q = null; document.body.className = ''; $('#app').classList.remove('quiz','locked');
+  const T = now(), tomorrow = sod(T) + 2*DAY;
+  const dueTomorrow = KEYS.filter(k => seen(k) && S.cards[k].due < tomorrow && S.cards[k].due >= sod(T)+DAY).length;
+  const today = todayCount();
+  $('#app').innerHTML = `
+    <h1>${L.practice ? 'Тренировка закончена' : 'Заход закончен'}</h1>
+    <div class="card">
+      <div class="score">${L.ok}<small> из ${L.ok + L.bad} с первого раза</small></div>
+      ${L.firstWrong.length ? `<div class="muted" style="margin-top:6px">Повторяли ещё раз:</div><div class="chips">${[...new Set(L.firstWrong)].map(k=>`<span class="chip">${label(k)} = ${parse(k).p}</span>`).join('')}</div>` : ''}
+      <p class="muted">${today ? `На сегодня ещё ${today} ${plural(today,'карточка','карточки','карточек')}.` : 'На сегодня всё.'} Завтра по плану: ${dueTomorrow}.</p>
+    </div>
+    ${today ? `<button class="big" id="bMore">Ещё заход</button>` : `<button class="big" id="bMore">Потренировать слабые</button>`}
+    <button class="big alt" id="bHome">На главный экран</button>`;
+  $('#bMore').onclick = startLearn; $('#bHome').onclick = home;
+}
+
+/* ===== Экспорт / импорт ===== */
+function exportData(){
+  if (TG()) {   // в WebView Telegram скачивание файла не работает — копируем JSON в буфер обмена
+    const j = JSON.stringify(S);
+    const done = () => say('Прогресс скопирован в буфер обмена. Вставь его в «Избранное» в Telegram или в заметку, чтобы сохранить.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(j).then(done, () => say('Не получилось скопировать.'));
+    else say('Буфер обмена недоступен.');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(S)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `umnozhenie-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const s = JSON.parse(t); if (!s || s.v !== 1 || !s.cards) throw 0;
+    ask('Заменить текущий прогресс данными из файла?', () => { S = Object.assign(fresh(), s); save(); home(); }); })
+   .catch(() => say('Не получилось прочитать файл.')).finally(() => { e.target.value = ''; });
+});
+
+/* ===== PWA (только по http/https; по file:// всё работает и без этого) ===== */
+if (/^https?:$/.test(location.protocol)) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ===== Telegram Mini App: инициализация ===== */
+function setAppH(){
+  const t = TG(); const h = t && t.viewportStableHeight ? t.viewportStableHeight : window.innerHeight;
+  document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+}
+function initTelegram(){
+  const t = TG(); if (!t) return false;
+  try { t.ready(); } catch(e){}
+  try { t.expand(); } catch(e){}
+  const C = '#f5f3ee';   // свой светлый фон, чтобы не ломать контраст таймера в тёмной теме Telegram
+  try { if (tgv('6.1')) { t.setHeaderColor(C); t.setBackgroundColor(C); } } catch(e){}
+  try { if (tgv('7.10')) t.setBottomBarColor(C); } catch(e){}
+  try { if (tgv('7.7')) t.disableVerticalSwipes(); } catch(e){}      // свайп по клавиатуре не закрывает Mini App
+  try { if (tgv('8.0') && /^(ios|android)$/.test(t.platform) && !t.isFullscreen) t.requestFullscreen(); } catch(e){}
+  if (tgv('8.0')) {
+    t.onEvent('deactivated', () => setPause('tg', true));
+    t.onEvent('activated', () => setPause('tg', false));
+    if (t.isActive === false) setPause('tg', true);
+  }
+  t.onEvent('viewportChanged', e => { if (!e || e.isStateStable) setAppH(); });
+  ['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged'].forEach(ev => { try { t.onEvent(ev, setAppH); } catch(e){} });
+  // если localStorage пуст (WebView очищен), восстановить из DeviceStorage
+  if (tgv('9.0') && t.DeviceStorage && !localStorage.getItem(KEY)) {
+    try { t.DeviceStorage.getItem(KEY, (err, val) => {
+      if (err || !val) return;
+      try { const s = JSON.parse(val); if (s && s.v === 1 && !Q) { S = Object.assign(fresh(), s); save(); home(); } } catch(e){}
+    }); } catch(e){}
+  }
+  return true;
+}
+if (window.__IN_TMA) { setAppH(); window.addEventListener('resize', setAppH); initTelegram(); }
+
+window.MT = {get S(){return S}, KEYS, speed, isWeak, isLearned, todayCount, home, reload(){S=load();home();}};
+home();
+</script>
+</body>
+</html>
