@@ -27,11 +27,14 @@
   --warn:#c98a1b; --late:#8a5a00; --latebg:#fdf1d8; --key:#fff; --keyp:#e9e6df;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  -webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
-body{-webkit-user-select:none;user-select:none}
+  -webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* cursor:pointer на iOS даёт «липкий hover»: первый тап срабатывает, по следующей кнопке — только со второго */
+button,.k,.link,.x,#bLast{cursor:default;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (hover:hover) and (pointer:fine){button,.k,.link,.x,#bLast{cursor:pointer}}
 #app{min-height:100%;min-height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(var(--st) + 14px) calc(env(safe-area-inset-right,0px) + 16px) calc(var(--sb) + 14px) calc(env(safe-area-inset-left,0px) + 16px)}
 h1{font-size:26px;margin:4px 0 14px;font-weight:700;letter-spacing:-.3px}
@@ -44,11 +47,11 @@ h2{font-size:18px;margin:22px 0 10px}
 .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:14px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
 .big{display:block;width:100%;border:0;border-radius:18px;padding:18px 18px;margin-top:12px;text-align:left;
-  font:inherit;font-size:24px;font-weight:700;color:#fff;background:var(--acc);cursor:pointer}
+  font:inherit;font-size:24px;font-weight:700;color:#fff;background:var(--acc)}
 .big small{display:block;font-size:15px;font-weight:500;opacity:.85;margin-top:3px}
 .big.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .big:active{filter:brightness(.93)}
-.link{background:none;border:0;color:var(--acc);font:inherit;font-size:15px;padding:8px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:15px;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
 .muted{color:var(--mute);font-size:14px;line-height:1.4}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:var(--badbg);color:var(--bad);border-radius:10px;padding:4px 9px;font-size:15px;font-variant-numeric:tabular-nums}
@@ -58,7 +61,7 @@ h2{font-size:18px;margin:22px 0 10px}
 /* quiz */
 .qtop{display:flex;justify-content:space-between;align-items:center;min-height:40px}
 .qtop .prog{font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}
-.x{background:var(--card);border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;padding:8px 12px;color:var(--ink);cursor:pointer}
+.x{background:var(--card);border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;padding:8px 12px;color:var(--ink)}
 .pbar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 0}
 .pbar i{display:block;height:100%;background:var(--acc)}
 .timer{display:flex;flex-direction:column;align-items:center;margin-top:12px}
@@ -81,12 +84,17 @@ h2{font-size:18px;margin:22px 0 10px}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 .k{height:clamp(58px,9.2vh,78px);border:1px solid var(--line);border-radius:16px;background:var(--key);
-  font:inherit;font-size:32px;font-weight:600;color:var(--ink);cursor:pointer;touch-action:manipulation;
+  font:inherit;font-size:32px;font-weight:600;color:var(--ink);touch-action:manipulation;
   box-shadow:0 1px 0 rgba(0,0,0,.05)}
 .k.pressed,.k:active{background:var(--keyp)}
 .k.ok{background:var(--acc);color:#fff;border-color:var(--acc);font-size:26px}
 .k.del{font-size:26px;color:var(--mute)}
 .locked .k{opacity:.55}
+.lim{display:flex;gap:8px;margin-top:8px}
+.lim button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;
+  font:inherit;font-size:17px;font-weight:700;color:var(--ink);padding:8px 4px}
+.lim button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.limlab{font-size:14px;color:var(--mute);margin:14px 0 0}
 .flash-ok .qwrap{background:var(--okbg);border-radius:20px}
 .flash-bad .qwrap{background:var(--badbg);border-radius:20px}
 .flash-late .qwrap{background:var(--latebg);border-radius:20px}
@@ -128,7 +136,15 @@ html.tma .tnum{font-size:clamp(36px,calc(var(--app-h,844px) * 0.055),46px)}
 'use strict';
 /* ===== Настройки ===== */
 const COMMUTATIVE = false;      // true: 3×4 и 4×3 считаются одной карточкой (тогда 36 карточек)
-const EXAM_LIMIT = 5.0;         // сек: в экзамене дольше = ошибка «не успел»
+const EXAM_LIMITS = [5, 10, 15, 20];  // выбор времени на ответ в экзамене
+function examLimitSetting(){ const n = +S.examLimit; return EXAM_LIMITS.includes(n) ? n : 5; }
+// лимит текущего экзамена (сохранён в самом экзамене; смена настройки его не меняет)
+function examLimit(){
+  if (Q && Q.mode === 'exam' && Q.limit) return Q.limit;
+  if (S.exam && S.exam.limit) return S.exam.limit;
+  return examLimitSetting();
+}
+function warnAt(lim){ return { mid: lim * 0.6, end: lim * 0.3 }; }  // как 3 с и 1,5 с при лимите 5
 const SESSION_MAX = 20;         // карточек за один заход обучения
 const NEW_PER_DAY = 12;         // новых карточек в день в обучении
 const RELEARN_MIN = 10;         // через сколько минут ошибочная карточка снова «на сегодня»
@@ -159,6 +175,22 @@ function feel(type){
 // подтверждение/сообщение: в Telegram — нативные окна (window.confirm в WebView может не работать)
 function ask(msg, cb){ if (tgv('6.2')) TG().showConfirm(msg, ok => { if (ok) cb(); }); else if (confirm(msg)) cb(); }
 function say(msg){ if (tgv('6.2')) TG().showAlert(msg); else alert(msg); }
+// Тап без второго нажатия на iOS: touchstart/pointerdown + защита от повторного touch+pointer+click
+function onTap(el, fn){
+  if (!el) return;
+  let lockUntil = 0;
+  const run = e => {
+    if (e.touches && e.touches.length > 1) return;
+    const t = performance.now();
+    if (t < lockUntil) { if (e.cancelable) e.preventDefault(); return; }  // тот же жест: pointer+touch+click
+    if (e.type !== 'click' && e.cancelable) e.preventDefault();
+    lockUntil = t + 40;
+    fn(e);
+  };
+  el.addEventListener('touchstart', run, {passive:false});
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.pointerType === 'pen') return; run(e); });
+  el.addEventListener('click', run);
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const parse = k => { const [a,b]=k.split('x').map(Number); return {a,b,p:a*b}; };
 const label = k => { const {a,b}=parse(k); return `${a} × ${b}`; };
@@ -167,7 +199,7 @@ function plural(n, one, few, many){ const m10=n%10, m100=n%100; return m10==1&&m
 const KEYS = (() => { const r=[]; for (let a=2;a<=9;a++) for (let b=2;b<=9;b++) if (!COMMUTATIVE || a<=b) r.push(a+'x'+b); return r; })();
 
 /* ===== Хранилище ===== */
-function fresh(){ return {v:1, cards:{}, log:[], exam:null, lastExam:null, exams:[], newIntro:{day:0,n:0}}; }
+function fresh(){ return {v:1, cards:{}, log:[], exam:null, lastExam:null, exams:[], newIntro:{day:0,n:0}, examLimit:5}; }
 function load(){
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v===1) return Object.assign(fresh(), s); } catch(e){}
   return fresh();
@@ -293,22 +325,28 @@ function home(){
       ${weak.length ? `<div class="chips">${weakChips}${weak.length>12?`<span class="chip">+${weak.length-12}</span>`:''}</div>` : ''}
     </div>
     <button class="big" id="bLearn">Учиться<small>${today ? `${today} ${plural(today,'карточка','карточки','карточек')} на сегодня` : (weak.length ? 'На сегодня всё. Потренировать слабые' : 'На сегодня всё. Можно повторить')}</small></button>
-    <button class="big alt" id="bExam">Экзамен<small>${ex ? `Продолжить: ${ex.i} из ${ex.order.length} пройдено` : `Все ${KEYS.length} примеров, на ответ ${fmt(EXAM_LIMIT)} с`}</small></button>
+    <p class="limlab">Время на ответ в экзамене</p>
+    <div class="lim" id="lim">${EXAM_LIMITS.map(n => `<button type="button" data-n="${n}" class="${n===examLimitSetting()?'on':''}">${n} с</button>`).join('')}</div>
+    <button class="big alt" id="bExam">Экзамен<small>${ex ? `Продолжить: ${ex.i} из ${ex.order.length} пройдено, на ответ ${fmt(ex.limit || examLimitSetting())} с` : `Все ${KEYS.length} примеров, на ответ ${fmt(examLimitSetting())} с`}</small></button>
     ${ex ? `<button class="link" id="bExamNew">Начать экзамен заново</button>` : ''}
     ${le ? `<h2>Последний экзамен</h2>
-      <div class="card" id="bLast" style="cursor:pointer">
+      <div class="card" id="bLast">
         <div style="font-size:22px;font-weight:700">${le.ok} из ${le.total} верно</div>
         <div class="muted">${new Date(le.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ошибок ${le.bad} · не успел ${le.late} · ср. ${fmt(le.avg)} с</div>
         <div class="muted" style="margin-top:6px;color:var(--acc)">Открыть итог →</div>
       </div>` : ''}
     <p class="muted" style="margin-top:16px">Ошибки и медленные ответы (дольше ${fmt(sp.slow)} с${sp.med?', порог подстраивается под ребёнка':''}) повторяются чаще, выученные — реже.</p>
     <div class="foot"><button class="link" id="bExp">Экспорт</button><button class="link" id="bImp">Импорт</button><button class="link" id="bReset">Сбросить</button></div>`;
-  $('#bLearn').onclick = startLearn;
-  $('#bExam').onclick = () => ex ? resumeExam() : startExam();
-  if (ex) $('#bExamNew').onclick = () => ask('Начать экзамен заново? Текущий не будет засчитан.', startExam);
-  if (le) $('#bLast').onclick = () => examResult(le, false);
-  $('#bExp').onclick = exportData; $('#bImp').onclick = () => $('#importFile').click();
-  $('#bReset').onclick = () => ask('Стереть весь прогресс и историю?', () => { S = fresh(); save(); home(); });
+  onTap($('#bLearn'), startLearn);
+  onTap($('#bExam'), () => ex ? resumeExam() : startExam());
+  if (ex) onTap($('#bExamNew'), () => ask('Начать экзамен заново? Текущий не будет засчитан.', startExam));
+  if (le) onTap($('#bLast'), () => examResult(le, false));
+  onTap($('#bExp'), exportData); onTap($('#bImp'), () => $('#importFile').click());
+  onTap($('#bReset'), () => ask('Стереть весь прогресс и историю?', () => { const lim = examLimitSetting(); S = fresh(); S.examLimit = lim; save(); home(); }));
+  $('#lim').querySelectorAll('button').forEach(b => onTap(b, () => {
+    const n = +b.dataset.n; if (!EXAM_LIMITS.includes(n)) return;
+    S.examLimit = n; save(); home();
+  }));
 }
 
 function quizScreen(){
@@ -317,16 +355,16 @@ function quizScreen(){
   $('#app').innerHTML = `
     <div class="qtop"><span class="prog" id="prog"></span><button class="x" id="bQuit">${exam?'Пауза':'Выйти'}</button></div>
     <div class="pbar"><i id="pfill" style="width:0"></i></div>
-    ${exam ? `<div class="timer"><div class="tnum" id="tnum">5,0<small>с</small></div><div class="tbar" id="tbar"><i id="tfill" style="width:100%"></i></div><div class="tlab" id="tlab">осталось на ответ</div></div>`
+    ${exam ? `<div class="timer"><div class="tnum" id="tnum">${fmt(examLimit())}<small>с</small></div><div class="tbar" id="tbar"><i id="tfill" style="width:100%"></i></div><div class="tlab" id="tlab">осталось на ответ</div></div>`
            : `<div class="tsoft" id="tsoft">0,0 с</div>`}
     <div class="qwrap"><div class="q" id="q"></div><div class="fb" id="fb"></div></div>
     <div class="pad" id="pad">
       ${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="k" data-k="${d}">${d}</button>`).join('')}
       <button class="k del" data-k="del" aria-label="Стереть">⌫</button><button class="k" data-k="0">0</button><button class="k ok" data-k="ok">ОК</button>
     </div>`;
-  $('#bQuit').onclick = () => { if (Q) clearTimeout(Q.nextT); save(); home(); };
-  $('#pad').addEventListener('pointerdown', e => {
-    const b = e.target.closest('.k'); if (!b) return; e.preventDefault();
+  onTap($('#bQuit'), () => { if (Q) clearTimeout(Q.nextT); save(); home(); });
+  onTap($('#pad'), e => {
+    const b = e.target.closest('.k'); if (!b) return;
     b.classList.add('pressed'); setTimeout(()=>b.classList.remove('pressed'), 120); feel('key');
     press(b.dataset.k);
   });
@@ -367,11 +405,12 @@ function updTimer(){
   if (!Q || Q.locked) return;
   const s = elapsedMs()/1000;
   if (Q.mode === 'exam') {
-    if (s >= EXAM_LIMIT) return timeUp();
-    const left = Math.max(0, EXAM_LIMIT - s), cls = left <= 1.5 ? 'end' : left <= 3 ? 'mid' : '';
+    const lim = examLimit(), w = warnAt(lim);
+    if (s >= lim) return timeUp();
+    const left = Math.max(0, lim - s), cls = left <= w.end ? 'end' : left <= w.mid ? 'mid' : '';
     const tn = $('#tnum'); if (!tn) return;
     tn.innerHTML = `${fmt(Math.ceil(left*10)/10)}<small>с</small>`; tn.className = 'tnum ' + cls;
-    $('#tbar').className = 'tbar ' + cls; $('#tfill').style.width = (left/EXAM_LIMIT*100).toFixed(1)+'%';
+    $('#tbar').className = 'tbar ' + cls; $('#tfill').style.width = (left/lim*100).toFixed(1)+'%';
     $('#tlab').textContent = Q.running ? 'осталось на ответ' : 'пауза: экран был скрыт';
   } else {
     const el = $('#tsoft'); if (el) el.textContent = fmt(s) + ' с';
@@ -382,16 +421,17 @@ function submit(){
   if (Q.input === '') { const q = $('#q'); q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake'); return; }
   const ms = elapsedMs(); finish(+Q.input, ms);
 }
-function timeUp(){ if (!Q || Q.locked) return; finish(Q.input === '' ? null : +Q.input, EXAM_LIMIT*1000, true); }
+function timeUp(){ if (!Q || Q.locked) return; finish(Q.input === '' ? null : +Q.input, examLimit()*1000, true); }
 function finish(ans, ms, forcedLate){
   stopTick(); Q.locked = true;
   const t = Math.round(ms/100)/10, {p} = parse(Q.key);
   let status = ans === p ? 'ok' : 'bad';
-  if (Q.mode === 'exam' && (forcedLate || t > EXAM_LIMIT)) status = 'late';
+  if (Q.mode === 'exam' && (forcedLate || t > examLimit())) status = 'late';
   $('#app').classList.add('locked');
   if (Q.mode === 'exam' && $('#tnum')) {   // зафиксировать табло на моменте ответа
-    const left = Math.max(0, EXAM_LIMIT - t);
-    $('#tnum').innerHTML = `${fmt(left)}<small>с</small>`; $('#tfill').style.width = (left/EXAM_LIMIT*100).toFixed(1)+'%';
+    const lim = examLimit();
+    const left = Math.max(0, lim - t);
+    $('#tnum').innerHTML = `${fmt(left)}<small>с</small>`; $('#tfill').style.width = (left/lim*100).toFixed(1)+'%';
     $('#tlab').textContent = status === 'late' ? 'время вышло' : `ответ за ${fmt(t)} с`;
   }
   Q.onAnswer({k:Q.key, a:ans, t, status, ok: status === 'ok'});
@@ -400,15 +440,15 @@ function showFeedback(r, ms, canSkip, next){
   const {a,b,p} = parse(r.k), fb = $('#fb');
   document.body.className = 'flash-' + r.status;
   if (r.status === 'ok') { fb.className = 'fb ok'; fb.innerHTML = `Верно · ${fmt(r.t)} с`; feel('ok'); }
-  else if (r.status === 'late') { fb.className = 'fb late'; fb.innerHTML = `Не успел${r.a!=null&&r.a===p?' (ответ верный, но дольше 5 с)':''}<br>${a} × ${b} = ${p}`; feel('late'); }
+  else if (r.status === 'late') { fb.className = 'fb late'; fb.innerHTML = `Не успел${r.a!=null&&r.a===p?` (ответ верный, но дольше ${fmt(examLimit())} с)`:''}<br>${a} × ${b} = ${p}`; feel('late'); }
   else { fb.className = 'fb bad'; fb.innerHTML = `<s>${r.a}</s> Правильно: ${a} × ${b} = ${p}`; feel('bad'); }
   if (r.status !== 'ok') $('#q').innerHTML = `${a} × ${b} = <span class="ans">${p}</span>`;
   Q.canSkip = canSkip; Q.skipAt = performance.now() + 700; Q.next = next; Q.nextT = setTimeout(next, ms);
 }
 
 /* ===== Экзамен ===== */
-function startExam(){ S.exam = {order: shuffle(KEYS), i:0, ans:[], started: now()}; save(); resumeExam(); }
-function resumeExam(){ Q = {mode:'exam'}; quizScreen(); nextExam(); }
+function startExam(){ S.exam = {order: shuffle(KEYS), i:0, ans:[], started: now(), limit: examLimitSetting()}; save(); resumeExam(); }
+function resumeExam(){ Q = {mode:'exam', limit: (S.exam && S.exam.limit) || examLimitSetting()}; quizScreen(); nextExam(); }
 function nextExam(){
   const ex = S.exam;
   if (!ex) return home();
@@ -425,7 +465,7 @@ function nextExam(){
 function finishExam(){
   const ex = S.exam, A = ex.ans;
   const sum = {ts: now(), total: A.length, ok: A.filter(x=>x.s==='ok').length, bad: A.filter(x=>x.s==='bad').length,
-    late: A.filter(x=>x.s==='late').length, time: A.reduce((s,x)=>s+x.t,0), ans: A};
+    late: A.filter(x=>x.s==='late').length, time: A.reduce((s,x)=>s+x.t,0), ans: A, limit: ex.limit || examLimitSetting()};
   sum.avg = sum.time / Math.max(1, A.length);
   S.lastExam = sum; S.exams.push({ts:sum.ts, ok:sum.ok, bad:sum.bad, late:sum.late, avg:sum.avg, time:sum.time}); if (S.exams.length>50) S.exams.shift();
   S.exam = null; save();
@@ -454,7 +494,7 @@ function examResult(sum, fresh){
       <div class="score">${sum.ok}<small> из ${sum.total} верно</small></div>
       <div class="kv">
         <div><b class="bad">${sum.bad}</b><span>ошибок</span></div>
-        <div><b class="latec">${sum.late}</b><span>не успел (> ${fmt(EXAM_LIMIT)} с)</span></div>
+        <div><b class="latec">${sum.late}</b><span>не успел (> ${fmt(sum.limit || examLimitSetting())} с)</span></div>
         <div><b>${fmtDur(sum.time)}</b><span>общее время ответов</span></div>
         <div><b>${fmt(sum.avg)} с</b><span>среднее на вопрос</span></div>
       </div>
@@ -469,7 +509,7 @@ function examResult(sum, fresh){
     </table><div class="muted" style="margin-top:8px">Каждая строка — все примеры с этим числом. Красным — где больше всего ошибок, 🐢 — где дольше всего думает.</div></div>
     <button class="big" id="bAgain">Начать экзамен заново</button>
     <button class="big alt" id="bHome">На главный экран</button>`;
-  $('#bAgain').onclick = startExam; $('#bHome').onclick = home;
+  onTap($('#bAgain'), startExam); onTap($('#bHome'), home);
   window.scrollTo(0,0); $('#app').scrollTop = 0;
 }
 
@@ -528,7 +568,7 @@ function learnDone(){
     </div>
     ${today ? `<button class="big" id="bMore">Ещё заход</button>` : `<button class="big" id="bMore">Потренировать слабые</button>`}
     <button class="big alt" id="bHome">На главный экран</button>`;
-  $('#bMore').onclick = startLearn; $('#bHome').onclick = home;
+  onTap($('#bMore'), startLearn); onTap($('#bHome'), home);
 }
 
 /* ===== Экспорт / импорт ===== */
